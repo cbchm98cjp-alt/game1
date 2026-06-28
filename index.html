@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกมทายชื่อตารางธาตุ</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#4facfe,#00f2fe);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.card{
+background:white;
+width:90%;
+max-width:500px;
+padding:25px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,.2);
+text-align:center;
+}
+
+h1{
+color:#1565C0;
+margin-bottom:15px;
+}
+
+#progress{
+font-size:18px;
+margin-bottom:10px;
+}
+
+#symbol{
+font-size:70px;
+font-weight:bold;
+margin:20px 0;
+color:#0D47A1;
+}
+
+button{
+width:100%;
+padding:15px;
+margin:8px 0;
+font-size:18px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+background:#2196F3;
+color:white;
+transition:.3s;
+}
+
+button:hover{
+background:#1976D2;
+}
+
+#score{
+margin-top:15px;
+font-size:20px;
+font-weight:bold;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>🎮 เกมทายชื่อตารางธาตุ</h1>
+
+<div id="progress"></div>
+
+<div id="symbol"></div>
+
+<div id="choices"></div>
+
+<div id="score"></div>
+</div>
+<script>
+  const elements = [
+{symbol:"H",name:"ไฮโดรเจน"},
+{symbol:"He",name:"ฮีเลียม"},
+{symbol:"Li",name:"ลิเทียม"},
+{symbol:"Be",name:"เบริลเลียม"},
+{symbol:"B",name:"โบรอน"},
+{symbol:"C",name:"คาร์บอน"},
+{symbol:"N",name:"ไนโตรเจน"},
+{symbol:"O",name:"ออกซิเจน"},
+{symbol:"F",name:"ฟลูออรีน"},
+{symbol:"Ne",name:"นีออน"},
+{symbol:"Na",name:"โซเดียม"},
+{symbol:"Mg",name:"แมกนีเซียม"},
+{symbol:"Al",name:"อะลูมิเนียม"},
+{symbol:"Si",name:"ซิลิกอน"},
+{symbol:"P",name:"ฟอสฟอรัส"},
+{symbol:"S",name:"กำมะถัน"},
+{symbol:"Cl",name:"คลอรีน"},
+{symbol:"Ar",name:"อาร์กอน"},
+{symbol:"K",name:"โพแทสเซียม"},
+{symbol:"Ca",name:"แคลเซียม"}
+];
+
+let questions = [...elements].sort(()=>Math.random()-0.5);
+
+let current = 0;
+let score = 0;
+
+function shuffle(array){
+return array.sort(()=>Math.random()-0.5);
+}
+
+function loadQuestion(){
+
+if(current>=20){
+
+document.querySelector(".card").innerHTML=
+`<h1>🎉 จบเกม</h1>
+<h2>คะแนน ${score}/20</h2>
+<button onclick="location.reload()">เล่นอีกครั้ง</button>`;
+
+return;
+}
+
+document.getElementById("progress").innerHTML=
+`ข้อ ${current+1}/20`;
+
+document.getElementById("score").innerHTML=
+`คะแนน ${score}`;
+
+const q = questions[current];
+
+document.getElementById("symbol").innerHTML=q.symbol;
+
+let choices=[q.name];
+
+while(choices.length<4){
+
+let random=
+elements[Math.floor(Math.random()*elements.length)].name;
+
+if(!choices.includes(random))
+choices.push(random);
+
+}
+
+choices=shuffle(choices);
+
+let html="";
+
+choices.forEach(choice=>{
+
+html+=`
+<button onclick="answer('${choice}')">
+${choice}
+</button>
+`;
+
+});
+
+document.getElementById("choices").innerHTML=html;
+
+}
+  function answer(choice){
+
+const correct = questions[current].name;
+const buttons = document.querySelectorAll("#choices button");
+
+buttons.forEach(btn=>{
+
+btn.disabled=true;
+
+if(btn.innerHTML.trim()===correct){
+
+btn.style.background="#4CAF50";
+
+}
+
+if(btn.innerHTML.trim()===choice && choice!==correct){
+
+btn.style.background="#F44336";
+
+}
+
+});
+
+if(choice===correct){
+
+score++;
+
+}
+
+document.getElementById("score").innerHTML=
+`คะแนน ${score}`;
+
+setTimeout(()=>{
+
+current++;
+
+loadQuestion();
+
+},800);
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
